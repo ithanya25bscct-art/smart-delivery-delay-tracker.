@@ -1,0 +1,19 @@
+{
+  "name": "Smart Delivery Delay Tracker",
+  "short_name": "Delay Tracker",
+  "description": "Track shopping orders, calculate delivery delays, and keep evidence-based reports.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f7fc",
+  "theme_color": "#f3f7fc",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

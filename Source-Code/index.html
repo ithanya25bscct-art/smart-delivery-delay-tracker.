@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f3f7fc" />
+    <meta
+      name="description"
+      content="Track deliveries, spot delays early, and keep every shipment moving with Smart Delivery Tracker."
+    />
+    <title>Smart Delivery Delay Tracker</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css?v=delay-v3" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+    <script src="app.js?v=delay-v3" defer></script>
+  </head>
+  <body>
+    <main class="auth-shell" id="authShell" hidden>
+      <a class="auth-brand" href="./" aria-label="Smart Delivery Tracker home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 9.5 16 4l12 5.5v13L16 28 4 22.5v-13Z"/><path d="m4.5 9.7 11.5 5.5 11.5-5.5M16 15.5V28"/></svg></span>
+        <span class="brand-name">smart<span>track</span></span>
+      </a>
+      <section class="auth-card" id="loginView" data-auth-view="login">
+        <div class="auth-card-heading"><p class="eyebrow"><span class="eyebrow-line"></span> DELIVERY OPERATIONS</p><h1>Welcome back</h1><p>Sign in to securely access your delivery workspace.</p></div>
+        <form id="loginForm" novalidate>
+          <label class="form-field"><span>Email address</span><input name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" required maxlength="254" placeholder="name@example.com" /></label>
+          <label class="form-field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required maxlength="128" /></label>
+          <p class="auth-feedback" id="loginFeedback" role="alert" hidden></p>
+          <button class="button button-primary auth-submit" type="submit">Sign in</button>
+        </form>
+        <p class="auth-switch">New to Smart Track? <button type="button" data-auth-switch="register">Create an account</button></p>
+      </section>
+      <section class="auth-card" id="registerView" data-auth-view="register" hidden>
+        <div class="auth-card-heading"><p class="eyebrow"><span class="eyebrow-line"></span> ACCOUNT SETUP</p><h1>Create account</h1><p>Register a user for your delivery-tracking workspace.</p></div>
+        <form id="registrationForm" novalidate>
+          <label class="form-field"><span>Full name</span><input name="name" autocomplete="name" required maxlength="100" placeholder="e.g. Riley Morgan" /></label>
+          <label class="form-field"><span>Email address</span><input name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" required maxlength="254" placeholder="name@example.com" /></label>
+          <label class="form-field"><span>Password</span><input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" aria-describedby="passwordGuidance" /></label>
+          <label class="form-field"><span>Confirm password</span><input name="password_confirmation" type="password" autocomplete="new-password" required minlength="8" maxlength="128" /></label>
+          <p class="registration-guidance" id="passwordGuidance">Use 8–128 characters. Passwords are stored as salted hashes.</p>
+          <p class="auth-feedback" id="registrationFeedback" role="alert" hidden></p>
+          <button class="button button-primary auth-submit" type="submit">Create account</button>
+        </form>
+        <p class="auth-switch">Already have an account? <button type="button" data-auth-switch="login">Sign in</button></p>
+      </section>
+      <p class="auth-footer">Your account is securely stored in the application database.</p>
+    </main>
+
+    <div class="app-layout" id="appLayout" hidden>
+      <aside class="sidebar">
+        <a class="brand" href="./" aria-label="Smart Delivery Tracker home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><path d="M4 9.5 16 4l12 5.5v13L16 28 4 22.5v-13Z"/><path d="m4.5 9.7 11.5 5.5 11.5-5.5M16 15.5V28"/><path d="m11.5 7 12 5.5"/></svg>
+          </span>
+          <span class="brand-name">smart<span>track</span></span>
+        </a>
+
+        <div class="workspace-label">WORKSPACE</div>
+        <nav class="main-nav" aria-label="Main navigation">
+          <button class="nav-link is-active" type="button" data-page="dashboard" aria-label="Dashboard">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+            <span>Dashboard</span>
+          </button>
+          <button class="nav-link" type="button" data-page="add_order" aria-label="Add Order">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>
+            <span>Add Order</span>
+          </button>
+          <button class="nav-link" type="button" data-page="my_orders" aria-label="My Order">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="18" cy="17" r="3"/></svg>
+            <span>My Order</span>
+            <span class="nav-count" id="lateNavCount">0</span>
+          </button>
+          <button class="nav-link" type="button" data-page="history" aria-label="Delivery History">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/></svg>
+            <span>Delivery History</span>
+          </button>
+          <button class="nav-link" type="button" data-page="analytics" aria-label="Analytics">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9m5 10V5m5 14v-7m5 7V3"/></svg>
+            <span>Analytics</span>
+          </button>
+          <button class="nav-link" type="button" data-page="reports" aria-label="Report">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5M9 13h6m-6 4h6"/></svg>
+            <span>Report</span>
+          </button>
+          <button class="nav-link" type="button" data-page="settings" aria-label="Settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.2 1-1.5 2.6-1.5-.6a8 8 0 0 1-1.4.8l-.2 1.6h-3l-.3-1.6a8 8 0 0 1-1.4-.8l-1.5.6-1.5-2.6 1.2-1a8 8 0 0 1 0-1.7l-1.2-1 1.5-2.6 1.5.6a8 8 0 0 1 1.4-.8l.3-1.6h3l.2 1.6a8 8 0 0 1 1.4.8l1.5-.6 1.5 2.6-1.2 1a8 8 0 0 1-.1 1.7Z"/></svg>
+            <span>Settings</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="help-card">
+            <span class="help-icon" aria-hidden="true">?</span>
+            <strong>Need a hand?</strong>
+            <span>Records live in your SQLite database.</span>
+          </div>
+          <div class="profile">
+            <span class="avatar" aria-hidden="true">ST</span>
+            <span class="profile-copy"><strong id="workspaceProfileName">Operations team</strong><small>Local workspace</small></span>
+            <span class="profile-menu" aria-hidden="true">•••</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumb"><span>Workspace</span><span class="breadcrumb-slash">/</span><strong id="pageBreadcrumb">Dashboard</strong></div>
+          <div class="topbar-actions">
+            <span class="sync-status"><span class="status-pulse"></span> All changes saved</span>
+            <span class="topbar-divider"></span>
+            <button class="icon-button notification-button" type="button" aria-label="Delayed order alerts" data-page-link="my_orders" data-quick-filter="delayed">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4"/></svg>
+              <span class="notification-dot" id="notificationDot"></span>
+            </button>
+            <span class="avatar avatar-small" aria-label="Operations team">ST</span>
+            <button class="button button-secondary logout-button" id="logoutButton" type="button">Sign out</button>
+          </div>
+        </header>
+
+        <div class="page-wrap page-view" id="dashboardView" data-page-view="dashboard">
+          <section class="page-heading">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-line"></span> DELIVERY OPERATIONS</p>
+              <h1>Dashboard</h1>
+              <p class="page-subtitle">A clear view of every parcel, from dispatch to doorstep.</p>
+            </div>
+            <div class="heading-actions">
+              <button class="button button-secondary" id="exportButton" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/></svg>
+                Export report
+              </button>
+              <button class="button button-primary" id="addDeliveryButton" type="button" data-page-link="add_order">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
+                Add delivery
+              </button>
+            </div>
+          </section>
+
+          <section class="stats-grid" aria-label="Delivery summary">
+            <article class="stat-card stat-late">
+              <div class="stat-top"><span class="stat-icon icon-amber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 21 20H3l9-16.5Z"/><path d="M12 9v4.5m0 3h.01"/></svg></span><span class="stat-tag tag-amber"><span class="tiny-dot"></span> NEEDS ATTENTION</span></div>
+              <p class="stat-title">Delayed orders</p>
+              <div class="stat-bottom"><strong id="lateCount">0</strong><span class="stat-note">orders late by date</span></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-icon icon-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h11v10H3zM14 11h4l3 3v3h-7z"/><circle cx="7.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg></span><span class="stat-tag tag-blue">IN PROGRESS</span></div>
+              <p class="stat-title">Pending orders</p>
+              <div class="stat-bottom"><strong id="pendingCount">0</strong><span class="stat-note">awaiting delivery</span></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-icon icon-green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19.5 7"/><circle cx="12" cy="12" r="9"/></svg></span><span class="stat-tag tag-green">COMPLETED</span></div>
+              <p class="stat-title">Delivered orders</p>
+              <div class="stat-bottom"><strong id="deliveredCount">0</strong><span class="stat-note">successfully received</span></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-icon icon-violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V9m5 9V5m5 13v-6m5 6V8"/></svg></span><span class="stat-tag tag-violet">ALL SHIPMENTS</span></div>
+              <p class="stat-title">Total orders</p>
+              <div class="stat-bottom"><strong id="totalCount">0</strong><span class="stat-note">in your workspace</span></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-icon icon-green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19.5 7"/><circle cx="12" cy="12" r="9"/></svg></span><span class="stat-tag tag-green">ON TIME</span></div>
+              <p class="stat-title">On-time deliveries</p>
+              <div class="stat-bottom"><strong id="onTimeCount">0</strong><span class="stat-note">delivered by promise date</span></div>
+            </article>
+          </section>
+
+          <section class="insights-grid" aria-label="Delivery insights">
+            <article class="panel performance-panel">
+              <div class="panel-heading">
+                <div><h2>Delivery performance</h2><p>On-time vs late deliveries over the last 7 days</p></div>
+                <span class="panel-period"><span class="period-dot"></span> THIS WEEK</span>
+              </div>
+              <div class="chart-legend"><span><i class="legend-current"></i> On time</span><span><i class="legend-late"></i> Delayed</span></div>
+              <div class="chart" role="img" aria-label="Your recorded weekly delivery performance">
+                <div class="chart-grid"><span>100%</span><span>75%</span><span>50%</span><span>25%</span></div>
+                <div class="chart-bars" aria-hidden="true">
+                  <div class="bar-group"><div class="bar-pair"><i class="bar-on" style="height:72%"></i><i class="bar-delay" style="height:18%"></i></div><span>MON</span></div>
+                  <div class="bar-group"><div class="bar-pair"><i class="bar-on" style="height:84%"></i><i class="bar-delay" style="height:12%"></i></div><span>TUE</span></div>
+                  <div class="bar-group"><div class="bar-pair"><i class="bar-on" style="height:66%"></i><i class="bar-delay" style="height:24%"></i></div><span>WED</span></div>
+                  <div class="bar-group"><div class="bar-pair"><i class="bar-on" style="height:91%"></i><i class="bar-delay" style="height:9%"></i></div><span>THU</span></div>
+                  <div class="bar-group"><div class="bar-pair"><i class="bar-on" style="height:78%"></i><i class="bar-delay" style="height:15%"></i></div><span>FRI</span></div>
+                  <div class="bar-group"><div class="bar-pair"><i class="bar-on" style="height:96%"></i><i class="bar-delay" style="height:5%"></i></div><span>SAT</span></div>
+                  <div class="bar-group is-today"><div class="bar-pair"><i class="bar-on" style="height:88%"></i><i class="bar-delay" style="height:10%"></i></div><span>TODAY</span></div>
+                </div>
+              </div>
+            </article>
+            <article class="panel attention-panel">
+              <div class="panel-heading">
+                <div><h2>Needs attention <span class="attention-count" id="attentionCount">0</span></h2><p>Shipments that may need a follow-up</p></div>
+                <button class="text-link" type="button" data-page-link="my_orders" data-quick-filter="delayed">View all <span aria-hidden="true">↗</span></button>
+              </div>
+              <div class="attention-list" id="attentionList"></div>
+            </article>
+          </section>
+
+          <section class="panel upcoming-panel">
+            <div class="panel-heading"><div><h2>Notifications & reminders</h2><p>Overdue orders and deliveries due within the next three days</p></div><span class="panel-period">YOUR ORDERS</span></div>
+            <div class="upcoming-list" id="upcomingList"></div>
+          </section>
+
+          <section class="panel deliveries-panel" aria-labelledby="deliveriesTitle">
+            <div class="deliveries-heading">
+              <div><div class="title-with-count"><h2 id="deliveriesTitle">Recent deliveries</h2><span class="result-count" id="resultCount">0</span></div><p>Keep track of your latest shipment updates.</p></div>
+              <label class="search-box">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+                <input id="searchInput" type="search" placeholder="Search deliveries..." autocomplete="off" aria-label="Search deliveries" />
+                <kbd>/</kbd>
+              </label>
+            </div>
+            <div class="filter-row" role="group" aria-label="Filter deliveries">
+              <button class="filter-chip is-selected" type="button" data-filter="all">All deliveries</button>
+              <button class="filter-chip" type="button" data-filter="pending">Pending</button>
+              <button class="filter-chip" type="button" data-filter="shipped">Shipped</button>
+              <button class="filter-chip" type="button" data-filter="delivered">Delivered</button>
+              <button class="filter-chip" type="button" data-filter="delayed">Delayed <span id="lateFilterCount">0</span></button>
+              <button class="filter-chip" type="button" data-filter="cancelled">Cancelled</button>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>ORDER</th><th>PRODUCT / PLATFORM</th><th>CATEGORY</th><th>PROMISED DATE</th><th>STATUS</th><th aria-label="Actions"></th></tr></thead>
+                <tbody id="deliveryRows"></tbody>
+              </table>
+              <div class="empty-state" id="emptyState" hidden>
+                <span class="empty-icon" aria-hidden="true">⌕</span>
+                <strong>No deliveries found</strong>
+                <span>Try a different search or add a shipment to your workspace.</span>
+              </div>
+            </div>
+            <div class="table-footer"><span id="tableSummary">Showing 0 deliveries</span><span class="saved-note"><span class="saved-check">✓</span> Persisted in SQLite</span></div>
+          </section>
+
+          <footer class="page-footer"><span>SMART DELIVERY TRACKER</span><span>Thoughtful tracking for every delivery.</span></footer>
+        </div>
+
+        <section class="page-wrap page-view" id="addOrderView" data-page-view="add_order" hidden>
+          <section class="page-heading">
+            <div><p class="eyebrow"><span class="eyebrow-line"></span> ORDER MANAGEMENT</p><h1 id="addOrderTitle">Add Order</h1><p class="page-subtitle">Record your purchase details and keep its delivery status up to date.</p></div>
+          </section>
+          <form class="panel order-form" id="deliveryForm">
+            <div class="panel-heading form-panel-heading"><div><h2 id="orderFormTitle">Order details</h2><p>Enter the product, purchase platform, and delivery details.</p></div><span class="panel-period">SAVED TO SQLITE</span></div>
+            <div class="order-form-grid">
+              <label class="form-field"><span>Order ID <small>Optional</small></span><input name="tracking" maxlength="40" placeholder="Auto-generated if left blank" /></label>
+              <label class="form-field"><span>Product name</span><input name="product_name" required maxlength="120" placeholder="e.g. Wireless headphones" /></label>
+              <label class="form-field"><span>Shopping platform</span><input name="shopping_platform" list="shoppingPlatforms" required maxlength="80" placeholder="e.g. Amazon" /><datalist id="shoppingPlatforms"><option value="Amazon"></option><option value="eBay"></option><option value="Etsy"></option><option value="Shopify"></option><option value="Target"></option><option value="Walmart"></option></datalist></label>
+              <label class="form-field"><span>Product category</span><input name="product_category" list="productCategories" required maxlength="80" placeholder="e.g. Electronics" /><datalist id="productCategories"><option value="Beauty & Personal Care"></option><option value="Books"></option><option value="Electronics"></option><option value="Fashion & Apparel"></option><option value="Grocery"></option><option value="Home & Kitchen"></option><option value="Sports & Outdoors"></option><option value="Toys & Games"></option></datalist></label>
+              <label class="form-field"><span>Order date</span><input name="order_date" type="date" required /></label>
+              <label class="form-field"><span>Expected delivery date</span><input name="eta" type="date" required /></label>
+              <label class="form-field"><span>Actual delivery date <small>Optional</small></span><input name="actual_delivery_date" type="date" /></label>
+              <label class="form-field"><span>Current status</span><select name="status"><option value="pending">Pending</option><option value="shipped" selected>Shipped</option><option value="delivered">Delivered</option><option value="delayed">Delayed</option><option value="cancelled">Cancelled</option></select></label>
+              <label class="form-field"><span>Recipient name <small>Optional</small></span><input name="recipient" maxlength="70" placeholder="Optional" /></label>
+              <label class="form-field"><span>Destination <small>Optional</small></span><input name="destination" maxlength="100" placeholder="Optional" /></label>
+              <label class="form-field"><span>Carrier <small>Optional</small></span><input name="carrier" maxlength="50" placeholder="Optional" /></label>
+              <label class="form-field order-notes-field"><span>Order notes <small>Optional</small></span><textarea name="order_notes" rows="4" maxlength="2000" placeholder="Add order instructions or tracking notes..."></textarea></label>
+            </div>
+            <div class="order-form-actions"><button class="button button-secondary" id="cancelOrderFormButton" type="button">Clear form</button><button class="button button-primary" id="submitOrderButton" type="submit">Save order</button></div>
+          </form>
+          <footer class="page-footer"><span>SMART DELIVERY TRACKER</span><span>New orders are stored in your local SQLite database.</span></footer>
+        </section>
+
+        <section class="page-wrap page-view" id="myOrdersView" data-page-view="my_orders" hidden>
+          <section class="page-heading">
+            <div><p class="eyebrow"><span class="eyebrow-line"></span> ACTIVE SHIPMENTS</p><h1>My Order</h1><p class="page-subtitle">Review shipments that are still in progress and follow up on late orders.</p></div>
+            <div class="heading-actions"><button class="button button-primary" type="button" data-page-link="add_order">Add order</button></div>
+          </section>
+          <section class="panel deliveries-panel list-page-panel">
+            <div class="deliveries-heading">
+              <div><div class="title-with-count"><h2>Open orders</h2><span class="result-count" id="myOrdersCount">0</span></div><p id="myOrdersSummary">Shipments that have not been delivered.</p></div>
+              <label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input id="myOrdersSearch" type="search" placeholder="Search your orders..." autocomplete="off" aria-label="Search your orders" /></label>
+            </div>
+            <div class="filter-row" role="group" aria-label="Filter active orders">
+              <button class="filter-chip is-selected" type="button" data-order-filter="open">All open</button>
+              <button class="filter-chip" type="button" data-order-filter="pending">Pending</button>
+              <button class="filter-chip" type="button" data-order-filter="shipped">Shipped</button>
+              <button class="filter-chip" type="button" data-order-filter="delayed">Delayed</button>
+            </div>
+            <div class="table-scroll"><table><thead><tr><th>ORDER</th><th>PRODUCT / PLATFORM</th><th>CATEGORY</th><th>PROMISED DATE</th><th>STATUS</th><th aria-label="Actions"></th></tr></thead><tbody id="myOrderRows"></tbody></table>
+              <div class="empty-state" id="myOrdersEmpty" hidden><span class="empty-icon" aria-hidden="true">⌕</span><strong>No open orders found</strong><span>Try another filter or add a shipment to your workspace.</span></div>
+            </div>
+            <div class="table-footer"><span id="myOrdersTableSummary">Showing 0 open orders</span><span class="saved-note"><span class="saved-check">✓</span> Persisted in SQLite</span></div>
+          </section>
+          <footer class="page-footer"><span>SMART DELIVERY TRACKER</span><span>Keep every active delivery moving.</span></footer>
+        </section>
+
+        <section class="page-wrap page-view" id="historyView" data-page-view="history" hidden>
+          <section class="page-heading">
+            <div><p class="eyebrow"><span class="eyebrow-line"></span> COMPLETED SHIPMENTS</p><h1>Delivery History</h1><p class="page-subtitle">A searchable record of deliveries marked as complete.</p></div>
+            <div class="heading-actions"><button class="button button-secondary" type="button" id="historyExportButton">Export history</button></div>
+          </section>
+          <section class="panel deliveries-panel list-page-panel">
+            <div class="deliveries-heading">
+              <div><div class="title-with-count"><h2>Delivered orders</h2><span class="result-count" id="historyCount">0</span></div><p id="historySummary">Completed deliveries in your workspace.</p></div>
+              <label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input id="historySearch" type="search" placeholder="Search delivery history..." autocomplete="off" aria-label="Search delivery history" /></label>
+            </div>
+            <div class="history-filters" role="group" aria-label="Filter delivery history">
+              <label class="form-field"><span>Platform</span><select id="historyPlatformFilter"><option value="">All platforms</option></select></label>
+              <label class="form-field"><span>Status</span><select id="historyStatusFilter"><option value="">All statuses</option><option value="pending">Pending</option><option value="shipped">Shipped</option><option value="delivered">Delivered</option><option value="delayed">Delayed</option><option value="cancelled">Cancelled</option></select></label>
+              <label class="form-field"><span>From order date</span><input id="historyFromDate" type="date" /></label>
+              <label class="form-field"><span>To order date</span><input id="historyToDate" type="date" /></label>
+              <label class="history-delayed-filter"><input id="historyDelayedOnly" type="checkbox" /> Delayed only</label>
+            </div>
+            <div class="table-scroll"><table><thead><tr><th>ORDER</th><th>PRODUCT / PLATFORM</th><th>ORDER DATE</th><th>PROMISED / ACTUAL</th><th>STATUS / DELAY</th><th aria-label="Actions"></th></tr></thead><tbody id="historyRows"></tbody></table>
+              <div class="empty-state" id="historyEmpty" hidden><span class="empty-icon" aria-hidden="true">⌕</span><strong>No delivery history found</strong><span>Delivered shipments will appear here.</span></div>
+            </div>
+            <div class="table-footer"><span id="historyTableSummary">Showing 0 delivered orders</span><span class="saved-note"><span class="saved-check">✓</span> Persisted in SQLite</span></div>
+          </section>
+          <footer class="page-footer"><span>SMART DELIVERY TRACKER</span><span>Every completed delivery, in one place.</span></footer>
+        </section>
+
+        <section class="page-wrap page-view" id="analyticsView" data-page-view="analytics" hidden>
+          <section class="page-heading">
+            <div><p class="eyebrow"><span class="eyebrow-line"></span> PERFORMANCE INSIGHTS</p><h1>Analytics</h1><p class="page-subtitle">Evidence-based insights from orders you have recorded. No external marketplace statistics.</p></div>
+          </section>
+          <section class="analytics-summary-grid" aria-label="Delivery analytics">
+            <article class="stat-card"><p class="stat-title">Average delay</p><div class="stat-bottom"><strong id="analyticsAverageDelay">0</strong><span class="stat-note">days per late order</span></div></article>
+            <article class="stat-card"><p class="stat-title">Total delayed days</p><div class="stat-bottom"><strong id="analyticsTotalDelayedDays">0</strong><span class="stat-note">across your late orders</span></div></article>
+            <article class="stat-card"><p class="stat-title">On-time delivery rate</p><div class="stat-bottom"><strong id="analyticsOnTimeRate">0%</strong><span class="stat-note">of delivered orders</span></div></article>
+            <article class="stat-card"><p class="stat-title">Most delayed platform</p><div class="stat-bottom"><strong class="metric-platform" id="analyticsMostDelayed">—</strong><span class="stat-note">by delayed order count</span></div></article>
+          </section>
+          <section class="analytics-grid">
+            <article class="panel analytics-chart-panel"><div class="panel-heading"><div><h2>Order status distribution</h2><p>All recorded orders in your account</p></div></div><div class="chart-canvas-wrap"><canvas id="statusChart" aria-label="Order status distribution"></canvas></div></article>
+            <article class="panel analytics-chart-panel"><div class="panel-heading"><div><h2>Delayed orders by platform</h2><p>Your recorded order history only</p></div></div><div class="chart-canvas-wrap"><canvas id="platformChart" aria-label="Delayed orders by platform"></canvas></div></article>
+            <article class="panel analytics-chart-panel analytics-trend-panel"><div class="panel-heading"><div><h2>Delivery performance over time</h2><p>Delivered on-time and delayed orders, by month</p></div></div><div class="chart-canvas-wrap"><canvas id="performanceChart" aria-label="Delivery performance over time"></canvas></div></article>
+          </section>
+          <section class="panel platform-summary-panel"><div class="panel-heading"><div><h2>Platform delivery performance</h2><p>Repeated late deliveries are based on your own recorded orders.</p></div></div><div class="table-scroll"><table><thead><tr><th>PLATFORM</th><th>TOTAL ORDERS</th><th>DELAYED</th><th>ON TIME</th><th>AVG. DELAY</th><th>ON-TIME RATE</th></tr></thead><tbody id="platformSummaryRows"></tbody></table><div class="empty-state" id="platformSummaryEmpty" hidden><strong>No platform history yet</strong><span>Add orders to see evidence-based platform performance.</span></div></div></section>
+          <footer class="page-footer"><span>SMART DELIVERY TRACKER</span><span>Insights update with your delivery records.</span></footer>
+        </section>
+
+        <section class="page-wrap page-view" id="reportsView" data-page-view="reports" hidden>
+          <section class="page-heading">
+            <div><p class="eyebrow"><span class="eyebrow-line"></span> WORKSPACE REPORTS</p><h1>Reports & complaint support</h1><p class="page-subtitle">Generate evidence from your recorded order details. Review complaint text before using it.</p></div>
+          </section>
+          <section class="report-summary-grid" aria-label="Report summary">
+            <article class="report-card"><span class="report-card-label">ALL DELIVERIES</span><strong id="reportTotal">0</strong><span>Tracked in this workspace</span></article>
+            <article class="report-card"><span class="report-card-label">PENDING</span><strong id="reportPending">0</strong><span>Awaiting shipment</span></article>
+            <article class="report-card"><span class="report-card-label">SHIPPED</span><strong id="reportShipped">0</strong><span>On the way</span></article>
+            <article class="report-card report-card-late"><span class="report-card-label">DELAYED</span><strong id="reportLate">0</strong><span>Require attention</span></article>
+            <article class="report-card"><span class="report-card-label">DELIVERED</span><strong id="reportDelivered">0</strong><span>Marked complete</span></article>
+            <article class="report-card"><span class="report-card-label">CANCELLED</span><strong id="reportCancelled">0</strong><span>Cancelled orders</span></article>
+          </section>
+          <section class="panel report-export-panel">
+            <div class="report-export-copy"><span class="report-export-icon" aria-hidden="true">↓</span><div><h2>Export delivery history</h2><p>Download your order dates, promised and actual delivery dates, platform, status and calculated delay.</p></div></div>
+            <div class="report-export-actions"><label class="form-field"><span>Include</span><select id="reportStatusFilter"><option value="all">All orders</option><option value="pending">Pending</option><option value="shipped">Shipped</option><option value="delivered">Delivered</option><option value="delayed">Delayed</option><option value="cancelled">Cancelled</option></select></label><button class="button button-secondary" id="reportExportButton" type="button">Download CSV</button><button class="button button-primary" id="reportPdfButton" type="button">Download PDF</button></div>
+          </section>
+          <section class="panel complaint-panel">
+            <div class="panel-heading"><div><h2>Prepare a complaint summary</h2><p>Choose a late order to include its dates and previous late orders on the same platform.</p></div></div>
+            <div class="complaint-controls"><label class="form-field"><span>Delayed order</span><select id="complaintOrderSelect"><option value="">Select a delayed order</option></select></label><button class="button button-primary" id="complaintPrepareButton" type="button">Prepare summary</button><button class="button button-secondary" id="complaintPdfButton" type="button" disabled>Download evidence PDF</button></div>
+            <label class="form-field complaint-text-field"><span>Review and edit before using</span><textarea id="complaintSummary" rows="11" placeholder="Choose a delayed order and prepare its evidence-based summary."></textarea></label>
+            <p class="complaint-disclaimer">This draft is generated only from your saved records. It is not sent to any shopping platform.</p>
+          </section>
+          <footer class="page-footer"><span>SMART DELIVERY TRACKER</span><span>Reports are generated from your SQLite records.</span></footer>
+        </section>
+
+        <section class="page-wrap page-view" id="settingsView" data-page-view="settings" hidden>
+          <section class="page-heading">
+            <div><p class="eyebrow"><span class="eyebrow-line"></span> ACCOUNT & WORKSPACE</p><h1>Settings</h1><p class="page-subtitle">Manage your personal details and tracker preferences.</p></div>
+          </section>
+          <form class="panel settings-panel profile-settings-panel" id="profileForm">
+            <div class="settings-section-heading"><h2>Personal profile</h2><p>Update the name and email address associated with your account.</p></div>
+            <div class="profile-form-grid">
+              <label class="form-field"><span>Full name</span><input name="name" autocomplete="name" required maxlength="100" /></label>
+              <label class="form-field"><span>Email address</span><input name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" required maxlength="254" /></label>
+            </div>
+            <div class="settings-actions">
+              <span class="settings-save-note profile-save-note" id="profileSaveNote" role="status" aria-live="polite">Your profile is saved to your account.</span>
+              <button class="button button-primary" type="submit">Save profile</button>
+            </div>
+          </form>
+          <form class="panel settings-panel" id="settingsForm">
+            <div class="settings-section-heading"><h2>Workspace</h2><p>Set a name to identify this tracker on your device.</p></div>
+            <label class="form-field settings-name-field"><span>Workspace name</span><input id="workspaceNameInput" name="workspaceName" required maxlength="70" /></label>
+            <div class="settings-section-heading settings-display-heading"><h2>Display preferences</h2><p>These preferences are saved in this browser.</p></div>
+            <label class="preference-row"><span><strong>Show late-delivery alerts</strong><small>Display the alert badge while any shipment is late.</small></span><input type="checkbox" name="lateAlertsEnabled" /></label>
+            <label class="preference-row"><span><strong>Compact delivery tables</strong><small>Use shorter rows to show more shipments at once.</small></span><input type="checkbox" name="compactTables" /></label>
+            <div class="settings-actions"><span class="settings-save-note" id="settingsSaveNote">Preferences are stored on this device.</span><button class="button button-primary" type="submit">Save settings</button></div>
+          </form>
+          <footer class="page-footer"><span>SMART DELIVERY TRACKER</span><span>Manage your local workspace experience.</span></footer>
+        </section>
+
+      </main>
+    </div>
+
+    <dialog class="app-dialog details-dialog" id="detailsDialog" aria-labelledby="detailsTitle">
+      <div id="detailsContent"></div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "smart-delivery-delay-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "prepare:mobile": "node scripts/prepare-mobile.mjs",
+    "android:assets": "capacitor-assets generate",
+    "android:add": "npm run prepare:mobile && cap add android",
+    "android:sync": "npm run prepare:mobile && cap sync android",
+    "android:open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/splash-screen": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.4.3"
+  }
+}

@@ -1,0 +1,11 @@
+backend/deliveries.db
+tests/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+.git/
+.env
+.venv/
+node_modules/
+android/
+www/

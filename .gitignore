@@ -1,0 +1,37 @@
+# Build output
+**/.dart_tool/
+**/build/
+**/.idea/
+**/*.iml
+**/android/.gradle/
+**/android/local.properties
+**/.flutter-plugins-dependencies
+*.cache.dill*
+
+# Session logs stay local; the folder is kept via .gitkeep
+*.log
+!**/.gitkeep
+
+# Generated keylogger binaries/build output (setup/ template and promoted keylogger/)
+**/keylogger/Windows/klog.exe
+**/keylogger/Windows/klog_main.exe
+**/keylogger/Windows/*.obj
+**/keylogger/Windows/*.pdb
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# Smart Delivery Delay Tracker
+Source-Code/.env
+Source-Code/backend/deliveries.db
+Source-Code/.venv/
+Source-Code/__pycache__/
+Source-Code/backend/__pycache__/
+Source-Code/.pytest_cache/
+Source-Code/node_modules/
+Source-Code/www/
+Source-Code/android/.gradle/
+Source-Code/android/local.properties
+Source-Code/android/app/build/
+Source-Code/android/build/
